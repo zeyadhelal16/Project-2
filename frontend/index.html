@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MiniTask web dashboard for managing tasks through the existing Python backend.">
+  <title>MiniTask - Task Management Dashboard</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="/static/js/lucide.min.js" defer></script>
+  <script src="/static/js/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">
+          <i data-lucide="check-square"></i>
+        </div>
+        <div class="brand-text">
+          <span>MiniTask</span>
+          <small>Task Management</small>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Main navigation">
+        <p class="nav-label">Workspace</p>
+        <button type="button" class="nav-item active" data-view="all">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-view="completed">
+          <i data-lucide="check-circle"></i>
+          <span>Completed</span>
+          <span class="nav-count" id="nav-completed">0</span>
+        </button>
+        <button type="button" class="nav-item" data-view="pending">
+          <i data-lucide="clock"></i>
+          <span>Pending</span>
+          <span class="nav-count" id="nav-pending">0</span>
+        </button>
+        <button type="button" class="nav-item nav-item-action" id="sidebar-add-btn">
+          <i data-lucide="plus"></i>
+          <span>New Task</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-card">
+        <div class="sidebar-card-icon">
+          <i data-lucide="wrench"></i>
+        </div>
+        <p class="sidebar-card-title">Maintenance mode</p>
+        <p class="sidebar-card-text">
+          The backend intentionally preserves three educational bugs. Counters may not match the visible task rows.
+        </p>
+      </div>
+
+      <div class="sidebar-footer">
+        <span class="status-dot"></span>
+        <span>Flask + JSON storage</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button type="button" class="icon-btn menu-btn" id="menu-btn" aria-label="Open navigation">
+          <i data-lucide="menu"></i>
+        </button>
+
+        <div class="topbar-title">
+          <h1>Task Dashboard</h1>
+          <p>Manage your MiniTask tasks and keep momentum.</p>
+        </div>
+
+        <div class="topbar-actions">
+          <form class="search" id="search-form" role="search">
+            <i data-lucide="search" class="search-icon"></i>
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Search tasks by title..."
+              autocomplete="off"
+              aria-label="Search tasks by title"
+            >
+            <button type="button" class="search-clear hidden" id="search-clear" aria-label="Clear search">
+              <i data-lucide="x"></i>
+            </button>
+          </form>
+          <button type="button" class="btn btn-primary" id="add-task-btn">
+            <i data-lucide="plus"></i>
+            <span>Add Task</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="stats" aria-label="Task statistics">
+        <article class="stat-card stat-total">
+          <div class="stat-icon">
+            <i data-lucide="layers"></i>
+          </div>
+          <div class="stat-body">
+            <p>Total Tasks</p>
+            <h3 id="stat-total">0</h3>
+            <span>Reported by the backend</span>
+          </div>
+        </article>
+
+        <article class="stat-card stat-completed">
+          <div class="stat-icon">
+            <i data-lucide="check-circle"></i>
+          </div>
+          <div class="stat-body">
+            <p>Completed Tasks</p>
+            <h3 id="stat-completed">0</h3>
+            <span>Tasks marked completed</span>
+          </div>
+        </article>
+
+        <article class="stat-card stat-pending">
+          <div class="stat-icon">
+            <i data-lucide="clock"></i>
+          </div>
+          <div class="stat-body">
+            <p>Pending Tasks</p>
+            <h3 id="stat-pending">0</h3>
+            <span>Tasks still in progress</span>
+          </div>
+        </article>
+      </section>
+
+      <section class="tasks-panel" aria-labelledby="list-title">
+        <div class="panel-header">
+          <div>
+            <h2 id="list-title">All Tasks</h2>
+            <p id="list-subtitle">Tasks loaded from the existing MiniTask backend.</p>
+          </div>
+          <div class="panel-meta">
+            <span class="backend-note" title="Counters are reported by the existing TaskManager.">
+              <i data-lucide="info"></i>
+              Backend-reported
+            </span>
+            <span class="pill" id="task-count-pill">0 tasks</span>
+          </div>
+        </div>
+
+        <div id="task-list" class="task-list" aria-live="polite"></div>
+
+        <div id="empty-state" class="empty-state hidden">
+          <div class="empty-icon">
+            <i data-lucide="inbox"></i>
+          </div>
+          <h3 id="empty-title">No tasks yet</h3>
+          <p id="empty-text">Create your first task to start tracking work in MiniTask.</p>
+          <button type="button" class="btn btn-primary" id="empty-add-btn">
+            <i data-lucide="plus"></i>
+            <span>Add your first task</span>
+          </button>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>MiniTask Web Dashboard</span>
+        <span>Python Flask API + HTML, CSS, and vanilla JavaScript</span>
+      </footer>
+    </main>
+  </div>
+
+  <div class="modal" id="task-modal" aria-hidden="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="task-modal-title">
+      <div class="modal-header">
+        <div>
+          <h2 id="task-modal-title">Add Task</h2>
+          <p class="modal-subtitle">Tasks are stored by the existing Python backend.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal aria-label="Close dialog">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <form id="task-form" class="form" novalidate>
+        <input type="hidden" id="task-id">
+
+        <label class="field">
+          <span>Title</span>
+          <input id="task-title" name="title" type="text" placeholder="e.g. Finish maintenance report" autocomplete="off">
+          <small class="field-warning hidden" id="title-warning">
+            Empty and spaces-only titles are accepted by the backend (intentional maintenance bug).
+          </small>
+        </label>
+
+        <label class="field">
+          <span>Description</span>
+          <textarea id="task-description" rows="3" placeholder="Add details about this task..."></textarea>
+        </label>
+
+        <div class="form-grid">
+          <label class="field">
+            <span>Status</span>
+            <select id="task-status">
+              <option value="pending">Pending</option>
+              <option value="completed">Completed</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Priority</span>
+            <select id="task-priority">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Due date <em>optional</em></span>
+          <input id="task-due-date" type="date">
+        </label>
+
+        <p class="form-hint" id="due-date-hint">
+          The backend keeps an existing due date when this field is left blank.
+        </p>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary" id="task-submit-btn">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="details-modal" aria-hidden="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="details-title">
+      <div class="modal-header">
+        <div>
+          <h2 id="details-title">Task Details</h2>
+          <p class="modal-subtitle">Read-only view of the backend task record.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal aria-label="Close dialog">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div id="details-body" class="details-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="confirm-modal" aria-hidden="true">
+    <div class="modal-backdrop" data-confirm-cancel></div>
+    <div class="modal-card modal-card-sm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div class="confirm-icon" id="confirm-icon">
+        <i data-lucide="alert-triangle"></i>
+      </div>
+      <h2 id="confirm-title">Delete task?</h2>
+      <p id="confirm-message">This action cannot be undone.</p>
+      <div class="modal-footer center">
+        <button type="button" class="btn btn-secondary" id="confirm-cancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirm-ok">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
